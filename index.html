@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Finance Tracker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+    .balance-display {
+      font-size: 40px;
+      font-weight: bold;
+      margin: 20px 0;
+    }
+    .balance-display.positive {
+      color: #4caf50;
+    }
+    .balance-display.negative {
+      color: #f44336;
+    }
+    .content {
+      padding: 30px;
+    }
+    .goals-section {
+      margin-bottom: 40px;
+      padding: 20px;
+      background: #f9f9f9;
+      border-radius: 8px;
+    }
+    .goals-section h2 {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #333;
+    }
+    .goal-item {
+      margin-bottom: 15px;
+      padding: 12px;
+      background: white;
+      border-radius: 6px;
+      border: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .goal-info {
+      flex: 1;
+    }
+    .goal-name {
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .goal-progress {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .goal-progress-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: background-color 0.3s ease;
+    }
+    .goal-stats {
+      font-size: 12px;
+      color: #666;
+    }
+    .goal-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .goal-actions button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-edit-goal {
+      background: #2196f3;
+      color: white;
+    }
+    .btn-delete-goal {
+      background: #f44336;
+      color: white;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+    .tab-btn {
+      padding: 12px 20px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: #999;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s ease;
+    }
+    .tab-btn.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+    .stat-card {
+      background: #f5f5f5;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: #999;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+    }
+    .chart-container {
+      position: relative;
+      height: 300px;
+      margin-bottom: 30px;
+    }
+    .entries-section {
+      margin-top: 30px;
+    }
+    .entries-section h3 {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #333;
+    }
+    .entry {
+      padding: 15px;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fafafa;
+    }
+    .entry-info {
+      flex: 1;
+    }
+    .entry-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+    .entry-type-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .entry-type-dot.income {
+      background: #4caf50;
+    }
+    .entry-type-dot.expense {
+      background: #f44336;
+    }
+    .entry-date {
+      font-size: 14px;
+      color: #999;
+    }
+    .entry-category {
+      font-size: 14px;
+      color: #666;
+      margin-top: 3px;
+    }
+    .entry-note {
+      font-size: 12px;
+      color: #999;
+      margin-top: 5px;
+      font-style: italic;
+    }
+    .entry-amount {
+      font-size: 18px;
+      font-weight: bold;
+      margin-right: 20px;
+    }
+    .entry-amount.income {
+      color: #4caf50;
+    }
+    .entry-amount.expense {
+      color: #f44336;
+    }
+    .entry-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .entry-actions button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-edit {
+      background: #2196f3;
+      color: white;
+    }
+    .btn-delete {
+      background: #f44336;
+      color: white;
+    }
+    .btn-primary {
+      background: #667eea;
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 10px 0;
+    }
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal.active {
+      display: flex;
+    }
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+    .btn-cancel {
+      background: #e0e0e0;
+      color: #333;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-submit {
+      background: #667eea;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-submit:hover {
+      background: #5568d3;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 15px;
+      font-size: 12px;
+      color: #666;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+    }
+    @media (max-width: 768px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .entry {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .entry-amount,
+      .entry-actions {
+        margin-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>💰 Personal Finance Tracker</h1>
+      <div class="balance-display" id="balanceDisplay">$0.00</div>
+    </div>
+
+    <div class="content">
+      <div class="goals-section">
+        <h2>Savings Goals</h2>
+        <div id="goalsList"></div>
+        <button class="btn-primary" onclick="openGoalModal()">+ Add Savings Goal</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchView('daily')">Daily</button>
+        <button class="tab-btn" onclick="switchView('weekly')">Weekly</button>
+        <button class="tab-btn" onclick="switchView('monthly')">Monthly</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Income</div>
+          <div class="stat-value" id="incomeDisplay">$0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Expenses</div>
+          <div class="stat-value" id="expenseDisplay">$0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Net Balance</div>
+          <div class="stat-value" id="netDisplay">$0.00</div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="spendingChart" role="img" aria-label="Bar chart of spending by category"></canvas>
+      </div>
+      <div class="legend" id="chartLegend"></div>
+
+      <button class="btn-primary" onclick="openEntryModal()">+ Add Entry</button>
+      <button class="btn-primary" onclick="exportToCSV()" style="background: #4caf50;">📥 Export CSV</button>
+
+      <div class="entries-section">
+        <h3>Entries</h3>
+        <div id="entriesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="entryModal">
+    <div class="modal-content">
+      <div class="modal-header">Add Entry</div>
+      <form onsubmit="saveEntry(event)">
+        <div class="form-group">
+          <label>Type</label>
+          <select id="entryType" required>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="entryDate" required>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="entryCategory" required>
+            <option value="">Select a category</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Amount</label>
+          <input type="number" id="entryAmount" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label>Note (optional)</label>
+          <textarea id="entryNote"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" onclick="closeEntryModal()">Cancel</button>
+          <button type="submit" class="btn-submit">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="goalModal">
+    <div class="modal-content">
+      <div class="modal-header">Add Savings Goal</div>
+      <form onsubmit="saveGoal(event)">
+        <div class="form-group">
+          <label>Goal Name</label>
+          <input type="text" id="goalName" required
